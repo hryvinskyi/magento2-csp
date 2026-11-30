@@ -2,6 +2,13 @@
 
 All notable changes to the Hryvinskyi_Csp module will be documented in this file.
 
+## [2.1.0] - 2026-11-30
+
+### Changed
+- Report limits count through the shared `hryvinskyi/magento2-rate-limit` package.
+- A cache failure of the report limit is now logged once for each bucket in the process, to the default log and not
+  to the Csp log.
+
 ## [2.0.4] - 2026-11-18
 
 ### Fixed

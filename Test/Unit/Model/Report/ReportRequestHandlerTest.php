@@ -11,9 +11,9 @@ namespace Hryvinskyi\Csp\Test\Unit\Model\Report;
 
 use Hryvinskyi\Csp\Api\Config\ReportingConfigInterface;
 use Hryvinskyi\Csp\Api\Data\Area;
-use Hryvinskyi\Csp\Model\Report\RateLimiter\ClientKey;
 use Hryvinskyi\Csp\Model\Report\ReportIngestion;
 use Hryvinskyi\Csp\Model\Report\ReportRequestHandler;
+use Hryvinskyi\RateLimit\Api\ClientAddressKeyInterface;
 use Magento\Framework\App\Request\Http as HttpRequest;
 use Magento\Framework\Controller\Result\Raw;
 use Magento\Framework\Controller\Result\RawFactory;
@@ -28,7 +28,10 @@ class ReportRequestHandlerTest extends TestCase
      * @param string|false $remoteAddress
      * @param string $expectedKey
      */
-    public function testRateLimitsTheClientByItsNetwork(string|false $remoteAddress, string $expectedKey): void
+    public function testHandsTheIngestionTheKeyOfTheClientAddress(
+        string|false $remoteAddress,
+        string $expectedKey
+    ): void
     {
         $ingestion = $this->createMock(ReportIngestion::class);
         $ingestion->expects($this->once())
@@ -47,9 +50,8 @@ class ReportRequestHandlerTest extends TestCase
     public static function clients(): array
     {
         return [
-            'IPv4' => ['203.0.113.7', '203.0.113.7'],
-            'IPv6' => ['2001:db8:1:2::7', '2001:db8:1:2::/64'],
-            'unresolved, though documented as a string' => [false, ''],
+            'resolved' => ['203.0.113.7', 'key-of(203.0.113.7)'],
+            'unresolved, though documented as a string' => [false, 'key-of()'],
         ];
     }
 
@@ -67,12 +69,14 @@ class ReportRequestHandlerTest extends TestCase
         $address->method('getRemoteAddress')->willReturn($remoteAddress);
         $rawFactory = $this->createStub(RawFactory::class);
         $rawFactory->method('create')->willReturn($raw);
+        $clientKey = $this->createStub(ClientAddressKeyInterface::class);
+        $clientKey->method('of')->willReturnCallback(static fn (string $address): string => 'key-of(' . $address . ')');
 
         return new ReportRequestHandler(
             $ingestion,
             $config,
             $address,
-            new ClientKey(),
+            $clientKey,
             $this->createStub(StoreManagerInterface::class),
             $rawFactory
         );

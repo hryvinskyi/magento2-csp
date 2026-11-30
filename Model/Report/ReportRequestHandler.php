@@ -11,8 +11,8 @@ namespace Hryvinskyi\Csp\Model\Report;
 
 use Hryvinskyi\Csp\Api\Config\ReportingConfigInterface;
 use Hryvinskyi\Csp\Api\Data\Area;
-use Hryvinskyi\Csp\Model\Report\RateLimiter\ClientKey;
 use Hryvinskyi\Csp\Model\Whitelist\StoreIdList;
+use Hryvinskyi\RateLimit\Api\ClientAddressKeyInterface;
 use Magento\Framework\App\Request\Http as HttpRequest;
 use Magento\Framework\App\RequestInterface;
 use Magento\Framework\Controller\Result\Raw;
@@ -32,7 +32,7 @@ class ReportRequestHandler
      * @param ReportIngestion $ingestion
      * @param ReportingConfigInterface $config
      * @param RemoteAddress $remoteAddress
-     * @param ClientKey $clientKey
+     * @param ClientAddressKeyInterface $clientKey
      * @param StoreManagerInterface $storeManager
      * @param RawFactory $rawFactory
      */
@@ -40,7 +40,7 @@ class ReportRequestHandler
         private readonly ReportIngestion $ingestion,
         private readonly ReportingConfigInterface $config,
         private readonly RemoteAddress $remoteAddress,
-        private readonly ClientKey $clientKey,
+        private readonly ClientAddressKeyInterface $clientKey,
         private readonly StoreManagerInterface $storeManager,
         private readonly RawFactory $rawFactory
     ) {

@@ -17,7 +17,7 @@ use Hryvinskyi\Csp\Model\Report\Parser\LegacyReportParser;
 use Hryvinskyi\Csp\Model\Report\Parser\ParserPool;
 use Hryvinskyi\Csp\Model\Report\Parser\ReportingApiParser;
 use Hryvinskyi\Csp\Model\Report\Parser\ViolationBuilder;
-use Hryvinskyi\Csp\Model\Report\RateLimiter\CacheReportRateLimiter;
+use Hryvinskyi\Csp\Model\Report\RateLimiter\SharedReportRateLimiter;
 use Hryvinskyi\Csp\Model\Report\ReportIngestion;
 use Hryvinskyi\Csp\Model\Report\ViolationClassifier;
 use Hryvinskyi\Csp\Model\Report\ViolationFilter;
@@ -27,11 +27,9 @@ use Hryvinskyi\Csp\Model\Store\AdminLocation;
 use Hryvinskyi\Csp\Model\Store\StoreHostsProviderInterface;
 use Hryvinskyi\Csp\Model\Store\UrlHost;
 use Hryvinskyi\Csp\Model\Whitelist\WhitelistableDirectives;
-use Hryvinskyi\Csp\Test\Unit\Support\InMemoryCache;
+use Hryvinskyi\Csp\Test\Unit\Support\CountingRateLimiter;
 use Hryvinskyi\Csp\Test\Unit\Support\RealViolationFactory;
-use Magento\Framework\Stdlib\DateTime\DateTime;
 use PHPUnit\Framework\TestCase;
-use Psr\Log\LoggerInterface;
 
 /**
  * Drives the whole ingestion with real parsers, filter, sanitizer, classifier and rate limiter.
@@ -134,8 +132,6 @@ class ReportIngestionTest extends TestCase
         $config->method('isReportsEnabled')->willReturn($enabled);
         $config->method('getMaxReportBodyBytes')->willReturn(65536);
         $config->method('getReportRateLimit')->willReturn($rateLimit);
-        $dateTime = $this->createStub(DateTime::class);
-        $dateTime->method('gmtTimestamp')->willReturn(1_800_000_000);
         $hosts = $this->createStub(StoreHostsProviderInterface::class);
         $hosts->method('storeHosts')->willReturn(['shop.example.com', 'static.example.com']);
         $hosts->method('storefrontHosts')->willReturn(['shop.example.com', 'static.example.com', 'shop.example.fr']);
@@ -155,7 +151,7 @@ class ReportIngestionTest extends TestCase
         return new ReportIngestion(
             $config,
             new ParserPool(['legacy' => new LegacyReportParser($builder), 'reporting_api' => new ReportingApiParser($builder)]),
-            new CacheReportRateLimiter(new InMemoryCache(), $config, $dateTime, $this->createStub(LoggerInterface::class)),
+            new SharedReportRateLimiter(new CountingRateLimiter(), $config),
             new ViolationFilter($hosts, $admin, new UrlHost()),
             new ViolationSanitizer(new RealViolationFactory()),
             new ViolationClassifier(new WhitelistableDirectives(new DirectiveCatalog()), new UrlHost()),

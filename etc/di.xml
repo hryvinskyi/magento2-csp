@@ -36,7 +36,7 @@
     <preference for="Hryvinskyi\Csp\Api\ReportCleanupInterface" type="Hryvinskyi\Csp\Model\Report\Cleanup"/>
     <preference for="Hryvinskyi\Csp\Model\Policy\DocumentSchemeInterface" type="Hryvinskyi\Csp\Model\Response\RequestDocumentScheme"/>
     <preference for="Hryvinskyi\Csp\Model\Store\StoreHostsProviderInterface" type="Hryvinskyi\Csp\Model\Store\StoreHostsProvider"/>
-    <preference for="Hryvinskyi\Csp\Model\Report\RateLimiter\ReportRateLimiterInterface" type="Hryvinskyi\Csp\Model\Report\RateLimiter\CacheReportRateLimiter"/>
+    <preference for="Hryvinskyi\Csp\Model\Report\RateLimiter\ReportRateLimiterInterface" type="Hryvinskyi\Csp\Model\Report\RateLimiter\SharedReportRateLimiter"/>
     <preference for="Hryvinskyi\Csp\Model\Report\ViolationRecorderInterface" type="Hryvinskyi\Csp\Model\Report\ViolationRecorder"/>
 
     <!-- Policy header processing -->
@@ -241,11 +241,6 @@
         </arguments>
     </type>
     <type name="Hryvinskyi\Csp\Model\Store\StoreHostsProvider">
-        <arguments>
-            <argument name="logger" xsi:type="object">Hryvinskyi\Csp\Model\Logger</argument>
-        </arguments>
-    </type>
-    <type name="Hryvinskyi\Csp\Model\Report\RateLimiter\CacheReportRateLimiter">
         <arguments>
             <argument name="logger" xsi:type="object">Hryvinskyi\Csp\Model\Logger</argument>
         </arguments>
