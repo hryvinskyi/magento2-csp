@@ -19,6 +19,7 @@
             <module name="Magento_Cms"/>
             <module name="Magento_Csp"/>
             <module name="Hryvinskyi_Base"/>
+            <module name="Hryvinskyi_ClientAddress"/>
             <module name="Hryvinskyi_Logger"/>
             <module name="Hryvinskyi_RateLimit"/>
         </sequence>

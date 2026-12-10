@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace Hryvinskyi\Csp\Test\Unit\Model\Report;
 
+use Hryvinskyi\ClientAddress\Api\ClientAddressInterface;
 use Hryvinskyi\Csp\Api\Config\ReportingConfigInterface;
 use Hryvinskyi\Csp\Api\Data\Area;
 use Hryvinskyi\Csp\Model\Report\ReportIngestion;
@@ -17,22 +18,23 @@ use Hryvinskyi\RateLimit\Api\ClientAddressKeyInterface;
 use Magento\Framework\App\Request\Http as HttpRequest;
 use Magento\Framework\Controller\Result\Raw;
 use Magento\Framework\Controller\Result\RawFactory;
-use Magento\Framework\HTTP\PhpEnvironment\RemoteAddress;
 use Magento\Store\Model\StoreManagerInterface;
 use PHPUnit\Framework\TestCase;
 
+/**
+ * A report is counted against the key of the visitor's address the store's client-address reader answers
+ */
 class ReportRequestHandlerTest extends TestCase
 {
     /**
      * @dataProvider clients
-     * @param string|false $remoteAddress
+     * @param string $clientAddress
      * @param string $expectedKey
      */
     public function testHandsTheIngestionTheKeyOfTheClientAddress(
-        string|false $remoteAddress,
+        string $clientAddress,
         string $expectedKey
-    ): void
-    {
+    ): void {
         $ingestion = $this->createMock(ReportIngestion::class);
         $ingestion->expects($this->once())
             ->method('ingest')
@@ -41,32 +43,34 @@ class ReportRequestHandlerTest extends TestCase
 
         $raw = new Raw();
 
-        $this->assertSame($raw, $this->handler($ingestion, $remoteAddress, $raw)->handle($this->request(), Area::ADMINHTML));
+        $handler = $this->handler($ingestion, $clientAddress, $raw);
+
+        $this->assertSame($raw, $handler->handle($this->request(), Area::ADMINHTML));
     }
 
     /**
-     * @return array<string, array{string|false, string}>
+     * @return array<string, array{string, string}>
      */
     public static function clients(): array
     {
         return [
-            'resolved' => ['203.0.113.7', 'key-of(203.0.113.7)'],
-            'unresolved, though documented as a string' => [false, 'key-of()'],
+            'known' => ['203.0.113.7', 'key-of(203.0.113.7)'],
+            'unknown' => ['', 'key-of()'],
         ];
     }
 
     /**
      * @param ReportIngestion $ingestion
-     * @param string|false $remoteAddress
+     * @param string $clientAddress
      * @param Raw $raw
      * @return ReportRequestHandler
      */
-    private function handler(ReportIngestion $ingestion, string|false $remoteAddress, Raw $raw): ReportRequestHandler
+    private function handler(ReportIngestion $ingestion, string $clientAddress, Raw $raw): ReportRequestHandler
     {
         $config = $this->createStub(ReportingConfigInterface::class);
         $config->method('getMaxReportBodyBytes')->willReturn(65536);
-        $address = $this->createStub(RemoteAddress::class);
-        $address->method('getRemoteAddress')->willReturn($remoteAddress);
+        $address = $this->createStub(ClientAddressInterface::class);
+        $address->method('current')->willReturn($clientAddress);
         $rawFactory = $this->createStub(RawFactory::class);
         $rawFactory->method('create')->willReturn($raw);
         $clientKey = $this->createStub(ClientAddressKeyInterface::class);

@@ -38,7 +38,8 @@ Upgrading from 1.x? Read the [2.0.0 upgrade notes](CHANGELOG.md#200---2026-10-16
 - Magento Open Source or Adobe Commerce 2.4.6 – 2.4.9
 - PHP 8.1 – 8.5, as far as the Magento version allows (2.4.9 runs on 8.3 – 8.5), with the `dom`, `intl`, `json`,
   `libxml` and `mbstring` extensions
-- The `hryvinskyi/magento2-rate-limit` package, which Composer installs with this module
+- The `hryvinskyi/magento2-rate-limit` and `hryvinskyi/magento2-client-address` (1.1 or later) packages, which
+  Composer installs with this module
 
 ## Installation
 
@@ -75,9 +76,16 @@ replaces the Report URI set in core's Mode groups while it is on. A report is re
 the store view (or admin) that receives it; extension-injected resources are ignored, and query strings and fragments
 are removed from stored URLs.
 
-The rate limit counts violations per client IP address (IPv6 clients per /64 network). **Behind a proxy, load
-balancer or CDN** every request comes from the proxy unless Magento knows which header carries the visitor's address
-**and** which addresses are your proxies. Configure both, for example in `app/etc/di.xml`:
+The rate limit counts violations per client IP address (IPv6 clients per /64 network), as
+`hryvinskyi/magento2-client-address` reads it. **Behind a proxy, load balancer or CDN** every request comes from the
+proxy unless the store knows which header carries the visitor's address. Name the header your proxy sets on every
+request, such as `X-Real-IP` or `CF-Connecting-IP`, in **Stores > Configuration > General > Web > Visitor Address**.
+Its value is the client's address while it holds exactly one address.
+
+Without that setting the client's address is the one Magento resolves. Magento's stock configuration takes the
+**first** address in `X-Forwarded-For`, which the visitor writes: a client that sends a new address with every report
+gets a new allowance each time. Where no proxy sets a header of its own, tell Magento which addresses are your
+proxies, for example in `app/etc/di.xml`:
 
 ```xml
 <type name="Magento\Framework\HTTP\PhpEnvironment\RemoteAddress">
@@ -93,11 +101,8 @@ balancer or CDN** every request comes from the proxy unless Magento knows which 
 </type>
 ```
 
-With `alternativeHeaders` alone Magento takes the **first** address in `X-Forwarded-For`, which the visitor writes: a
-client that sends a new address with every report gets a new allowance each time. With `trustedProxies` Magento takes
-the last address that is not one of your proxies. List every proxy address exactly (ranges are not supported). If
-every request passes through a proxy that sets a header itself, such as `CF-Connecting-IP`, use that header
-(`HTTP_CF_CONNECTING_IP`) instead.
+With `trustedProxies` Magento takes the last address in `X-Forwarded-For` that is not one of your proxies. List every
+proxy address exactly (ranges are not supported).
 
 ## Allowing sources from templates
 

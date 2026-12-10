@@ -2,6 +2,16 @@
 
 All notable changes to the Hryvinskyi_Csp module will be documented in this file.
 
+## [2.2.0] - 2026-12-10
+
+### Changed
+- The report limit counts by the visitor's address `Hryvinskyi\ClientAddress\Api\ClientAddressInterface` answers:
+  the value of the request header the store names as trusted (**Stores > Configuration > General > Web > Visitor
+  Address**) while it holds exactly one address, else the address Magento resolves. Before, it was always the address
+  Magento resolves, which with the stock configuration takes the first entry of `X-Forwarded-For`, an entry the
+  client writes, so a client could take a new allowance with each report.
+- Requires `hryvinskyi/magento2-client-address` ^1.1.
+
 ## [2.1.0] - 2026-11-30
 
 ### Changed
